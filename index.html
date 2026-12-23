@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Genesis</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="src/ui/style.css">
+<link rel="stylesheet" href="src/ui/screens.css">
+<link rel="stylesheet" href="src/ui/lab.css">
+<script type="importmap">
+{
+  "imports": {
+    "d3-shape": "./vendor/d3-shape.mjs",
+    "d3-path": "./vendor/d3-path.mjs"
+  }
+}
+</script>
+</head>
+<body>
+
+<!-- ======================= START SCREEN: the gene lab ======================= -->
+<div class="app lab" id="startScreen">
+
+  <header class="topbar">
+    <div class="brand">Genesis</div>
+    <div class="status"><span class="lamp"></span>LAB ONLINE</div>
+    <div class="hdr-cell">EXPERIMENT <b id="expId">GX-48213</b></div>
+    <div class="hdr-cell seed">SEED <b id="seedVal">48213</b>
+      <button class="btn icon" id="rollSeed" title="Roll a new seed: new planet, same genome">⟳</button>
+    </div>
+    <div class="spacer"></div>
+    <div class="hdr-cell">STAGE <b id="stageVal">FOUNDER DESIGN</b></div>
+  </header>
+
+  <!-- ===== 01 GENOME: what you are engineering ===== -->
+  <section class="col genome-col">
+    <div class="kicker"><b>01</b> / Genome</div>
+    <h1>Founder <span class="id" id="strainId">GX-48213</span></h1>
+    <div class="lede">15 genes · 5 chromosomes · 60 loci</div>
+
+    <div class="tech">Base strain</div>
+    <div class="strains" id="strains"></div>
+
+    <div class="blk">
+      <div class="blk-head"><span class="tech">DNA sequence</span><span class="tech" id="seqStat"></span></div>
+      <canvas class="helix" id="helix" aria-hidden="true"></canvas>
+      <div class="dna" id="seq"></div>
+    </div>
+
+    <div class="blk">
+      <div class="blk-head">
+        <span class="tech" title="How far each founder's loci spread around the set values">Diversity</span>
+        <span class="readout"><b id="divVal">±2</b><small id="divUnit">/ LOCUS</small></span>
+      </div>
+      <input type="range" id="diversity" min="0" max="100" value="50" aria-label="Founder diversity">
+      <div class="ends"><span>clones</span><span>varied</span></div>
+    </div>
+
+    <div class="blk">
+      <div class="blk-head"><span class="tech">Karyotype</span><span class="tech">brighter = higher</span></div>
+      <div class="karyo-lab" id="karyo"></div>
+      <div class="origin-key">
+        <span><i class="sw-founder"></i>Founder</span>
+        <span><i class="sw-edited"></i>Edited</span>
+        <span><i class="sw-mutation"></i>Mutation</span>
+      </div>
+    </div>
+
+    <div class="blk">
+      <div class="blk-head"><span class="tech">Modification log</span><span class="tech" id="logCount"></span></div>
+      <ul class="log" id="log"></ul>
+    </div>
+  </section>
+
+  <!-- ===== 02 SPECIMEN: what the genome builds ===== -->
+  <section class="col spec-col">
+    <div class="spec-top">
+      <div>
+        <div class="kicker"><b>02</b> / Specimen</div>
+        <h1 id="morph">Generalist morphotype</h1>
+        <div class="lede" id="morphDesc"></div>
+      </div>
+      <div class="spec-id">
+        <div class="tech">Specimen</div>
+        <div class="mono" id="specId">GX-48213-A</div>
+        <div class="tech">Preview · procedural</div>
+      </div>
+    </div>
+
+    <div class="viewer" id="viewer">
+      <canvas id="specimen"></canvas>
+      <div class="beam"></div>
+      <div class="marks" id="marks"></div>
+      <span class="br tl"></span><span class="br tr"></span><span class="br bl"></span><span class="br brr"></span>
+      <div class="hud tl" id="hudTl"></div>
+      <div class="hud tr" id="hudTr"></div>
+      <div class="hud bl"><div class="ruler"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span>Scale · 10 u</span></div>
+      <div class="hud brr" id="hudBr"></div>
+    </div>
+    <div class="viewer-bar">
+      <div class="seg" id="modes">
+        <button data-mode="specimen" class="on">Specimen</button>
+        <button data-mode="anatomy">Anatomy</button>
+        <button data-mode="env">Environment</button>
+      </div>
+      <div class="viewer-tools">
+        <button class="btn" id="copyPrompt" title="Copy a text prompt that describes this specimen, to paste into Gemini, ChatGPT or another image model">⧉ Copy AI prompt</button>
+        <button class="btn" id="compare" title="Overlay the base strain's outline">⇄ Base outline</button>
+      </div>
+    </div>
+
+    <div class="dossier" id="dossier"></div>
+
+    <div class="blk">
+      <div class="blk-head"><span class="tech">Environmental compatibility</span><span class="tech">quick read · not a forecast</span></div>
+      <div class="compat" id="compat"></div>
+    </div>
+
+    <div class="blk">
+      <div class="blk-head"><span class="tech">Metabolic budget</span><span class="readout"><b id="upkeepVal">0</b><small id="upkeepNote">% OF CAPACITY</small></span></div>
+      <div class="budget-bar" id="budgetBar"></div>
+      <div class="budget-legend" id="budgetLegend"></div>
+    </div>
+  </section>
+
+  <!-- ===== 03 GENE EDITING: how you change it ===== -->
+  <section class="col edit-col">
+    <div class="kicker"><b>03</b> / Gene editing</div>
+    <h1 id="chTitle">Body</h1>
+    <div class="lede" id="chSub"></div>
+    <div class="ctabs" id="ctabs"></div>
+    <div id="insts"></div>
+
+    <div class="blk">
+      <div class="blk-head"><span class="tech">Gene interactions</span><span class="tech">live</span></div>
+      <ul class="links" id="links"></ul>
+    </div>
+
+    <div class="blk">
+      <div class="stab">
+        <div><span class="tech">Genetic stability</span><b id="stab">STABLE</b></div>
+        <div title="Follows the planet's Radiation setting"><span class="tech">Mutation rate</span><b class="mono" id="mutRate"></b></div>
+      </div>
+      <div class="tools">
+        <button class="btn" id="mutagen" title="A few random locus changes, as the simulation mutates newborns">☢ Mutagen</button>
+        <button class="btn" id="resetBase">⟲ Revert to strain</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 04 RELEASE SITE: secondary ===== -->
+  <aside class="site">
+    <div class="kicker"><b>04</b> / Release site</div>
+    <div class="minimap" title="Click a tile to place or remove a colony"><canvas id="miniBoard"></canvas></div>
+    <div class="site-info">
+    <select id="planetPreset" aria-label="Planet preset"></select>
+    <select id="climatePreset" aria-label="Climate preset"></select>
+    <div class="site-row first"><span>Terrain</span><b id="siteTerrain"></b></div>
+    <div class="site-row"><span>Temperature</span><b id="siteTemp"></b></div>
+    <div class="site-row"><span>Water</span><b id="siteWater"></b></div>
+    <div class="site-row"><span>Fit tiles</span><b id="siteFit"></b></div>
+    <div class="site-row"><span>Colonies</span><b id="siteCol"></b></div>
+    <div class="site-row"><span>Other species</span><b id="siteOthers"></b></div>
+    <button class="btn" id="openPlanet">⤢ Open planet editor</button>
+    </div>
+
+    <div class="site-sub">
+      <label class="tech" for="experiment">Protocol</label>
+      <select id="experiment"></select>
+      <div class="rival-row" id="rivalRow" hidden>
+        <label class="rival-toggle"><input type="checkbox" id="rivalOn"> <span>AI rival</span></label>
+        <div class="rival-status" id="rivalStatus"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ===== BOTTOM: the experiment manifest ===== -->
+  <footer class="bottom">
+    <div class="manifest" id="manifest"></div>
+    <button class="init-btn" id="startLife"><b>▶ Initialize organism</b><small id="initNote">GENERATION 00 · READY</small></button>
+  </footer>
+
+  <!-- PLANET EDITOR -->
+  <div class="backdrop" id="planetModal">
+    <div class="planet-ed" role="dialog" aria-labelledby="planetEdTitle">
+      <header class="ped-head">
+        <div class="kicker"><b>04</b> / Release site</div>
+        <h2 id="planetEdTitle">Planet editor</h2>
+        <div class="spacer"></div>
+        <button class="btn" id="newPlanet" title="Roll a new seed">⟳ New planet</button>
+        <button class="init-btn small" id="closePlanet"><b>Done</b></button>
+      </header>
+
+      <aside class="ped-side">
+        <div class="tech">Planet</div>
+        <div id="planetSliders"></div>
+        <div class="tech ped-gap">Climate</div>
+        <div class="field">
+          <div class="field-head"><span>Climate tempo</span><span id="tempoVal">×1</span></div>
+          <input type="range" id="tempo" min="0" max="4" step="1" value="2" aria-label="Climate tempo">
+          <div class="ends"><span>×0.25 slow</span><span>×2 fast</span></div>
+        </div>
+        <div class="phase" id="phaseNote"></div>
+      </aside>
+
+      <main class="stage">
+        <div class="stage-bar">
+          <span class="tech">Layers</span>
+          <button class="chip on" data-layer="terrain">Terrain</button>
+          <button class="chip" data-layer="temp">Temp</button>
+          <button class="chip" data-layer="water">Water</button>
+          <button class="chip" data-layer="food">Food</button>
+          <button class="chip fit" data-layer="fit" id="fitChip">Fit: where your genome can live</button>
+          <div class="spacer"></div>
+          <span class="muted hint">Click a tile to place or remove a colony</span>
+        </div>
+        <div class="board-wrap" id="startBoardWrap"><canvas id="startBoard"></canvas></div>
+        <div class="legend" id="startLegend"></div>
+        <div class="tooltip" id="startTip"></div>
+      </main>
+
+      <aside class="ped-side right">
+        <div class="tech">Colonies</div>
+        <div class="colonies">
+          <span class="count" id="colCount">0</span>
+          <span class="muted">× 8 founders</span>
+          <div class="spacer"></div>
+          <button class="btn" id="bestCol" title="The best-fitting tiles, spread apart">Best</button>
+          <button class="btn" id="scatter">Scatter</button>
+          <button class="btn" id="clearCol">Clear</button>
+        </div>
+        <div class="tech ped-gap">Other species</div>
+        <div class="field">
+          <div class="field-head"><span>Count</span><span id="othersVal">8</span></div>
+          <input type="range" id="othersN" min="0" max="20" value="8" aria-label="Number of other species">
+        </div>
+        <div class="others-figs" id="othersFigs"></div>
+        <div class="mix-note" id="mixNote"></div>
+        <button class="btn" id="reroll">⟳ Reroll species</button>
+      </aside>
+    </div>
+  </div>
+
+  <!-- INITIALIZATION SEQUENCE -->
+  <div class="backdrop" id="initModal">
+    <div class="init" role="dialog" aria-labelledby="initTitle">
+      <div class="tech bio">Biological research facility · system ready</div>
+      <div class="tech" id="initExp">Experiment GX-48213</div>
+      <h2 id="initTitle">Initialize organism</h2>
+      <p>Founder strain prepared. Verifying environmental parameters.</p>
+      <ul class="seqlog" id="seqlog"></ul>
+      <div class="init-foot">
+        <div>
+          <div class="warning">⚠ Genetic expression will begin</div>
+          <button class="btn" id="abort">Abort</button>
+        </div>
+        <button class="init-btn" id="biogenesis" disabled><b>Initiate biogenesis</b><small id="releaseNote">RELEASE 24 FOUNDERS</small></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="lab-tip" id="labTip"></div>
+</div>
+
+<!-- ======================= RUN SCREEN ======================= -->
+<div class="app run-app" id="runScreen" hidden>
+
+  <header class="topbar">
+    <div class="brand">Genesis</div>
+    <div class="gen">
+      <span class="big">Generation <span id="genVal">0</span></span>
+      <span class="muted">Year ~<span id="yearVal">0</span>k</span>
+      <span class="phase" id="phaseVal"></span>
+    </div>
+    <div class="spacer"></div>
+    <span class="muted exp-status" id="expStatus"></span>
+    <span class="lineage-pill rival-pill" id="rivalPill" hidden></span>
+    <span class="lineage-pill" id="linPill"></span>
+  </header>
+
+  <div class="ctrl">
+    <span class="label">Run</span>
+    <div class="seg" id="runLen">
+      <button data-n="1">1 Step</button>
+      <button data-n="10">10</button>
+      <button data-n="50" class="on">50</button>
+      <button data-n="100">100</button>
+      <button data-n="500">500</button>
+    </div>
+    <button class="btn primary" id="runBtn" title="Runs are manual: no autoplay">▶ Run 50 generations</button>
+    <button class="btn" id="openReport" disabled>Last report</button>
+    <button class="btn" id="toSetup" title="Back to the start screen">New game</button>
+    <div class="history">
+      <span class="label">History</span>
+      <button class="btn icon" id="histPrev" title="Previous snapshot">◀</button>
+      <input type="range" id="hist" min="0" max="0" value="0" aria-label="History">
+      <button class="btn icon" id="histNext" title="Next snapshot">▶</button>
+      <span class="mono muted hist-val" id="histVal">gen 0</span>
+    </div>
+  </div>
+
+  <main class="stage">
+    <div class="stage-bar">
+      <span class="label">Layers</span>
+      <button class="chip on" data-rlayer="species">Species</button>
+      <button class="chip" data-rlayer="lineage">Your lineage</button>
+      <button class="chip" data-rlayer="temp">Temp</button>
+      <button class="chip" data-rlayer="water">Water</button>
+      <button class="chip" data-rlayer="food">Food</button>
+      <span class="gap"></span>
+      <span class="label">Overlays</span>
+      <button class="chip on" data-ov="arrows">➶ Migrations</button>
+      <button class="chip on" data-ov="ghost">◌ Previous range</button>
+      <button class="chip" data-ov="event">❄ Climate events</button>
+      <div class="spacer"></div>
+      <div class="seg" id="zoom">
+        <button data-z="1" class="on">Fit</button>
+        <button data-z="1.6">1.6×</button>
+        <button data-z="2.4">2.4×</button>
+      </div>
+    </div>
+    <div class="board-wrap" id="runBoardWrap"><canvas id="runBoard"></canvas></div>
+    <div class="legend">
+      <span><i class="dot amber-bg"></i>Your lineage</span>
+      <span id="rivalLegend" hidden><i class="dot blue-bg"></i>AI rival</span>
+      <span><i class="dot grey-bg"></i>Other species</span>
+      <span>Piece size = local population</span>
+      <span>Max 3 pieces per tile</span>
+      <span id="viewNote" class="amber"></span>
+    </div>
+    <div class="tooltip" id="runTip"></div>
+    <div class="running" id="running">
+      <div class="box">
+        <div><b>Running <span id="runN">50</span> generations</b></div>
+        <div class="muted small">In a Web Worker. The board jumps when it's done.</div>
+        <div class="bar"><div id="runBar"></div></div>
+      </div>
+    </div>
+  </main>
+
+  <aside class="panel list" id="list"></aside>
+
+  <section class="tree">
+    <div class="tree-head">
+      <span class="label">Tree of life</span>
+      <span class="faint small">width = population · ◉ your lineage<span id="rivalTreeKey" hidden> · ◆ AI rival</span> · ✝ extinct</span>
+      <div class="spacer"></div>
+      <div class="seg" id="treeScale">
+        <button data-s="all" class="on">All time</button>
+        <button data-s="recent">Last 300 gens</button>
+      </div>
+    </div>
+    <svg id="treeSvg"></svg>
+  </section>
+</div>
+
+<!-- RUN REPORT -->
+<div class="backdrop" id="reportModal">
+  <div class="modal paper" role="dialog" aria-labelledby="repTitle">
+    <div class="modal-head">
+      <h2 id="repTitle"></h2>
+      <button class="x" data-close aria-label="Close">×</button>
+    </div>
+    <div class="modal-body" id="repBody"></div>
+    <div class="modal-foot">
+      <button class="btn" id="showOnBoard">Show on board</button>
+      <button class="btn" id="compareFounder">Compare with founder</button>
+      <div class="spacer"></div>
+      <button class="btn primary" data-close>Continue</button>
+    </div>
+  </div>
+</div>
+
+<!-- SPECIES CARD -->
+<div class="backdrop" id="cardModal">
+  <div class="modal paper card" role="dialog" aria-labelledby="cardTitle">
+    <div class="modal-head">
+      <h2 id="cardTitle"></h2>
+      <button class="x" data-close aria-label="Close">×</button>
+    </div>
+    <div class="modal-body" id="cardBody"></div>
+    <div class="modal-foot">
+      <button class="btn" id="cardAncestor">Ancestor</button>
+      <button class="btn" id="showRange">Show range</button>
+    </div>
+  </div>
+</div>
+
+<!-- RIVAL WAIT -->
+<div class="backdrop" id="rivalWait">
+  <div class="modal paper small-modal" role="dialog" aria-labelledby="rivalWaitTitle">
+    <div class="modal-head">
+      <h2 id="rivalWaitTitle">The rival is still designing</h2>
+    </div>
+    <div class="modal-body">
+      <p>Chrome's built-in model is choosing its founder's genome. <span id="rivalWaitTime"></span></p>
+      <p class="faint small">Life starts as soon as its design is ready.</p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" id="rivalWaitBack">Back to setup</button>
+      <div class="spacer"></div>
+      <button class="btn primary" id="rivalSkip">Skip rival</button>
+    </div>
+  </div>
+</div>
+
+<!-- WIN SCREEN: the rival's lineage died out while yours lives -->
+<div class="backdrop" id="winModal">
+  <div class="modal paper small-modal" role="dialog" aria-labelledby="winTitle">
+    <div class="modal-head">
+      <h2 id="winTitle">Congratulations, you beat the AI rival</h2>
+      <button class="x" data-close aria-label="Close">×</button>
+    </div>
+    <div class="modal-body" id="winBody"></div>
+    <div class="modal-foot">
+      <button class="btn" id="newPlanetWin">New planet</button>
+      <div class="spacer"></div>
+      <button class="btn primary" data-close>Keep playing</button>
+    </div>
+  </div>
+</div>
+
+<!-- END SCREEN -->
+<div class="backdrop" id="endModal">
+  <div class="modal paper" role="dialog" aria-labelledby="endTitle">
+    <div class="modal-head">
+      <h2 id="endTitle">Your lineage has died out</h2>
+    </div>
+    <div class="modal-body" id="endBody"></div>
+    <div class="modal-foot">
+      <button class="btn" id="keepWatching">Keep watching</button>
+      <div class="spacer"></div>
+      <button class="btn" id="restartSeed">Restart same seed</button>
+      <button class="btn primary" id="newPlanetEnd">New planet</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="src/ui/main.js"></script>
+</body>
+</html>

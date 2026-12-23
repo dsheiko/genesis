@@ -1,0 +1,41 @@
+{
+  "name": "genesis",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Evolution simulator in the browser: set the starting conditions, then selection, climate and speciation decide what survives. Optional AI rival on Chrome's built-in model.",
+  "homepage": "https://dsheiko.github.io/genesis/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dsheiko/genesis.git"
+  },
+  "bugs": {
+    "url": "https://github.com/dsheiko/genesis/issues"
+  },
+  "author": "Dmitry Sheiko",
+  "keywords": [
+    "evolution",
+    "simulation",
+    "genetics",
+    "natural-selection",
+    "speciation",
+    "game",
+    "web-worker",
+    "canvas",
+    "gemini-nano",
+    "prompt-api"
+  ],
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/serve.js",
+    "static": "http-server -c-1 -p 8081",
+    "test": "node --test test/",
+    "lint": "eslint .",
+    "headless": "node scripts/headless.js"
+  },
+  "devDependencies": {
+    "eslint": "^9.0.0"
+  },
+  "dependencies": {
+    "d3-shape": "^3.2.1"
+  }
+}
