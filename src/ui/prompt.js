@@ -176,17 +176,18 @@ function lifeText( g ) {
 
 /**
  * The prompt for these genes.
- * opts: name (specimen id), habitat (biome label of the release site), tempC (its temperature)
+ * opts: name (specimen id or species name), habitat (a biome label or phrase such as
+ * "grassland and forest"), tempC (its temperature)
  */
 export function animalPrompt( genes, opts = {} ) {
   const g = genes;
   const ph = createPhenotype( g );
   const habitat = opts.habitat
-    ? `Setting: a natural ${ opts.habitat.toLowerCase() } habitat${ Number.isFinite( opts.tempC ) ? ` at about ${ Math.round( opts.tempC ) } °C` : "" }, softly out of focus so the animal stays the subject.`
+    ? `Setting: its natural habitat, ${ opts.habitat.toLowerCase() }${ Number.isFinite( opts.tempC ) ? ` at about ${ Math.round( opts.tempC ) } °C` : "" }, softly out of focus so the animal stays the subject.`
     : "Setting: plain neutral studio background.";
 
   return [
-    `Create a realistic natural-history illustration of a fictional mammal-like animal${ opts.name ? ` (specimen ${ opts.name })` : "" }. It is not any real species, so do not copy an existing animal.`,
+    `Create a realistic natural-history illustration of a fictional mammal-like animal${ opts.name ? ` (${ opts.name })` : "" }. It is not any real species, so do not copy an existing animal.`,
     "",
     `Body plan: a ${ sizeWord( g ) } ${ PLAN[ ph.archetype ] || "animal" } on four legs.`,
     `Body: ${ bodyText( ph ) }.`,

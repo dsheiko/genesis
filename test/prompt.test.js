@@ -15,9 +15,9 @@ test( "prompt follows the drawn anatomy", () => {
 } );
 
 test( "prompt carries the specimen id and habitat", () => {
-  const p = animalPrompt( BASE_GENES, { name: "GX-1-A", habitat: "Cold forest", tempC: -3.4 } );
+  const p = animalPrompt( BASE_GENES, { name: "GX-1-A", habitat: "Grassland and cold forest", tempC: -3.4 } );
   assert.match( p, /GX-1-A/ );
-  assert.match( p, /cold forest habitat at about -3 °C/ );
+  assert.match( p, /natural habitat, grassland and cold forest at about -3 °C/ );
   assert.match( animalPrompt( BASE_GENES ), /plain neutral studio background/ );
 } );
 

@@ -4,7 +4,7 @@
  * the planet, the Fit layer, the random species and the climate phase.
  * The full board, planet sliders, colonies and other species sit in the planet editor.
  */
-import { $, $$, esc } from "./dom.js";
+import { $, $$, esc, copyFrom } from "./dom.js";
 import { drawBoard, pickTile, LEGENDS, BIOME_COLORS } from "../board/board.js";
 import { figureCanvas, figureBounds, mix } from "../board/figure.js";
 import { createPhenotype } from "../board/phenotype.js";
@@ -495,42 +495,6 @@ function specimenPrompt() {
     habitat: tile ? BIOME_LABELS[ tile.biome ] : null,
     tempC: tile ? toCelsius( tile.temp ) : null,
   } );
-}
-
-/** Puts text on the clipboard. Falls back to a hidden textarea where the Clipboard API is missing (plain http). */
-async function copyText( text ) {
-  if ( navigator.clipboard && window.isSecureContext ) {
-    await navigator.clipboard.writeText( text );
-    return;
-  }
-  const ta = document.createElement( "textarea" );
-  ta.value = text;
-  ta.setAttribute( "readonly", "" );
-  ta.style.cssText = "position:fixed;top:-1000px;opacity:0";
-  document.body.appendChild( ta );
-  ta.select();
-  const ok = document.execCommand( "copy" );
-  ta.remove();
-  if ( !ok ) {
-    throw new Error( "copy refused" );
-  }
-}
-
-async function copyPrompt( btn ) {
-  const label = btn.dataset.label || ( btn.dataset.label = btn.textContent );
-  try {
-    await copyText( specimenPrompt() );
-    btn.textContent = "✓ Copied";
-  } catch ( err ) {
-    console.warn( "Prompt copy failed", err );
-    btn.textContent = "Copy failed";
-  }
-  btn.classList.add( "on" );
-  clearTimeout( btn.resetTimer );
-  btn.resetTimer = setTimeout( () => {
-    btn.textContent = label;
-    btn.classList.remove( "on" );
-  }, 1600 );
 }
 
 /** Quick read of the main pressures against this genome, as 0..100 scores. */
@@ -1471,7 +1435,7 @@ function wire() {
     loadBase( state.base );
     onGenomeChanged();
   } );
-  $( "#copyPrompt" ).addEventListener( "click", ( e ) => copyPrompt( e.currentTarget ) );
+  $( "#copyPrompt" ).addEventListener( "click", ( e ) => copyFrom( e.currentTarget, specimenPrompt ) );
   $( "#compare" ).addEventListener( "click", ( e ) => {
     state.compare = !state.compare;
     e.currentTarget.classList.toggle( "on", state.compare );

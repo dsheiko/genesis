@@ -562,8 +562,11 @@ function openCard( id ) {
     // both figures share one scale, and today's carries the founder's outline, so changes show
     const figA = { ...figure, compare: sp.genes };
     const figB = { ...figure, compare: sp.founderGenes, ghost: true, ghostLabel: firstWord.toLowerCase() };
-    portraitSlot( $( "#figA" ), { color: sp.color, figure: figA, tag: before } ).set( sp.founderGenes );
-    portraitSlot( $( "#figB" ), { color: sp.color, figure: figB, tag: after } ).set( sp.genes );
+    // founders have no birthplace: they get the range the species holds now
+    const promptA = { name: nm( sp.name ), habitat: sp.bornWhere || habitatText( sp ) || null };
+    const promptB = { name: nm( sp.name ), habitat: habitatText( sp ) || null };
+    portraitSlot( $( "#figA" ), { color: sp.color, figure: figA, tag: before, prompt: promptA } ).set( sp.founderGenes );
+    portraitSlot( $( "#figB" ), { color: sp.color, figure: figB, tag: after, prompt: promptB } ).set( sp.genes );
   } );
 }
 

@@ -642,6 +642,24 @@ input[type="range"]::-moz-range-thumb {
   background: rgba(10, 12, 13, 0.6);
 }
 
+.portrait .copy-prompt {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  padding: 1px 6px;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  font: inherit;
+  font-size: 10.5px;
+  color: #e8e3d7;
+  background: rgba(10, 12, 13, 0.6);
+  cursor: pointer;
+  opacity: 0.8;
+}
+
+.portrait .copy-prompt:hover,
+.portrait .copy-prompt.on { opacity: 1; border-color: #f2b134; }
+
 /* ---------- motion ---------- */
 
 @media (prefers-reduced-motion: reduce) {

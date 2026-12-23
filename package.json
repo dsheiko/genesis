@@ -1,6 +1,6 @@
 {
   "name": "genesis",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Evolution simulator in the browser: set the starting conditions, then selection, climate and speciation decide what survives. Optional AI rival on Chrome's built-in model.",
   "homepage": "https://dsheiko.github.io/genesis/",
